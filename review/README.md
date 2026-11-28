@@ -1,3 +1,3 @@
-# DMD design review
+# DMD launch preview
 
-This is an interactive, sample-data design review, not the production FastAPI application. The public root serves a customer-only mockup; /review requires server-side HTTP Basic authentication with the DMD_REVIEW_PASSWORD environment secret. All interactions are simulated in browser memory. No real credentials, customer records, orders, analytics, or payments are stored or transmitted. Do not use this service to conduct sales. The full V4 application still requires a persistent database, secure partner account provisioning and deployment testing.
+The public storefront has no seeded catalogue, inventory, customers, orders, prices or financial metrics. The authenticated `/review` workspace is a read-only view of empty business screens, not individual production accounts. Old demo local storage is ignored and is not migrated or erased. Online ordering, payment, data writes and registration are disabled until a production database and authentication are integrated. Brand media and support contact information remain available. Browser regression tests check public empty states, authorization and responsive review screens.
