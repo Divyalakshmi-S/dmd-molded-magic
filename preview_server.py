@@ -59,7 +59,7 @@ class Handler(BaseHTTPRequestHandler):
                       '<section class="support-block" id="contact" aria-label="Customer support"><strong>Contact &amp; support</strong>'
                       '<p class="sub">Questions about painting kits, orders or delivery? Get in touch.</p>'
                       '<div class="support-links"><a href="mailto:moldedmagic.dmd@gmail.com">Email: moldedmagic.dmd@gmail.com</a>'
-                      '<a href="https://www.instagram.com/moldedmagic.dmd/" target="_blank" rel="noopener noreferrer">Instagram: @moldedmagic.dmd</a></div>'
+                      '<a href="https://www.instagram.com/moldedmagic.dmd/" target="_blank" rel="noopener noreferrer">Instagram: @moldedmagic.dmd</a><a href="tel:+918344971599">Call: +91 83449 71599</a></div>'
                       '</section></div></footer>')
         html = html.replace(old_footer, new_footer, 1)
         support_css = ".support-footer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:24px;align-items:start}.support-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.support-links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border:1px solid #a9c8b8;border-radius:9px;color:#fff;text-decoration:none;overflow-wrap:anywhere;max-width:100%;min-width:0}.support-block{min-width:0}.support-footer>div>a{display:inline-flex;align-items:center;min-height:44px}.support-links a:hover,.support-links a:focus-visible{background:#386650}@media(max-width:600px){.support-footer{grid-template-columns:minmax(0,1fr);gap:18px}.support-links{flex-direction:column;align-items:flex-start}}"
