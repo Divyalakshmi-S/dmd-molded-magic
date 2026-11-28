@@ -52,6 +52,18 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_page(500, b"Preview template could not be loaded.")
         html = html.replace("</style></head>", css + "</style></head>", 1)
         html = html.replace(marker, js + "\n" + marker, 1)
+        # Confirmed public business support channels.
+        old_footer = '<footer class="footer"><div class="wrap row between"><div><strong>DMD Molded Magic</strong><p class="sub">Pick. Paint. Play!</p></div><a href="#" data-act="account">My orders</a></div></footer>'
+        new_footer = ('<footer class="footer"><div class="wrap support-footer">'
+                      '<div><strong>DMD Molded Magic</strong><p class="sub">Bring your own toys to life!</p><a href="#" data-act="account">My orders</a></div>'
+                      '<section class="support-block" id="contact" aria-label="Customer support"><strong>Contact &amp; support</strong>'
+                      '<p class="sub">Questions about painting kits, orders or delivery? Get in touch.</p>'
+                      '<div class="support-links"><a href="mailto:moldedmagic.dmd@gmail.com">Email: moldedmagic.dmd@gmail.com</a>'
+                      '<a href="https://www.instagram.com/moldedmagic.dmd/" target="_blank" rel="noopener noreferrer">Instagram: @moldedmagic.dmd</a></div>'
+                      '</section></div></footer>')
+        html = html.replace(old_footer, new_footer, 1)
+        support_css = ".support-footer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:24px;align-items:start}.support-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.support-links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border:1px solid #a9c8b8;border-radius:9px;color:#fff;text-decoration:none;overflow-wrap:anywhere;max-width:100%;min-width:0}.support-block{min-width:0}.support-footer>div>a{display:inline-flex;align-items:center;min-height:44px}.support-links a:hover,.support-links a:focus-visible{background:#386650}@media(max-width:600px){.support-footer{grid-template-columns:minmax(0,1fr);gap:18px}.support-links{flex-direction:column;align-items:flex-start}}"
+        html = html.replace("</style></head>", support_css + "</style></head>", 1)
         self.send_page(200, html.encode("utf-8"), "text/html; charset=utf-8")
 
     do_HEAD = do_GET
