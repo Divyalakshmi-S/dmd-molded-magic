@@ -1,0 +1,23 @@
+-- Empty initial business schema. Run with the database owner, not a public API role.
+CREATE SCHEMA IF NOT EXISTS dmd_private;
+REVOKE ALL ON SCHEMA dmd_private FROM PUBLIC;
+SET LOCAL search_path TO dmd_private, pg_catalog;
+CREATE TABLE IF NOT EXISTS accounts(id TEXT PRIMARY KEY,name TEXT NOT NULL,email TEXT UNIQUE NOT NULL,pw TEXT NOT NULL,role TEXT CHECK(role IN ('Admin','User','Customer')) NOT NULL,active INTEGER DEFAULT 1);
+CREATE TABLE IF NOT EXISTS sessions(id TEXT PRIMARY KEY,account TEXT REFERENCES accounts(id),expires BIGINT NOT NULL);
+CREATE TABLE IF NOT EXISTS products(id TEXT PRIMARY KEY,name TEXT NOT NULL,theme TEXT NOT NULL,description TEXT NOT NULL,contents TEXT NOT NULL,sku TEXT UNIQUE NOT NULL,size TEXT NOT NULL,price BIGINT CHECK(price>=1),cost BIGINT CHECK(cost>=0),stock INTEGER CHECK(stock>=0),photo TEXT NOT NULL,state TEXT CHECK(state IN ('draft','published','archived')),version INTEGER DEFAULT 1,toy_components TEXT NOT NULL DEFAULT '[]');
+CREATE TABLE IF NOT EXISTS orders(id TEXT PRIMARY KEY,account TEXT REFERENCES accounts(id),guest TEXT,request_key TEXT UNIQUE NOT NULL,channel TEXT,customer TEXT,phone TEXT,address TEXT,pin TEXT,status TEXT,payment TEXT,method TEXT,subtotal BIGINT,shipping BIGINT,total BIGINT,cost BIGINT,created BIGINT,expires BIGINT,held INTEGER,tracking TEXT DEFAULT '',gateway_order TEXT UNIQUE,payment_id TEXT UNIQUE,reference TEXT DEFAULT '',refund_ref TEXT DEFAULT '',fees BIGINT DEFAULT 0,customer_email TEXT NOT NULL DEFAULT '');
+CREATE TABLE IF NOT EXISTS items(order_id TEXT REFERENCES orders(id),product_id TEXT REFERENCES products(id),name TEXT,qty INTEGER,price BIGINT,cost BIGINT,toy_components TEXT NOT NULL DEFAULT '[]',PRIMARY KEY(order_id,product_id));
+CREATE TABLE IF NOT EXISTS materials(id TEXT PRIMARY KEY,name TEXT,unit TEXT,quantity REAL,cost BIGINT);
+CREATE TABLE IF NOT EXISTS expenses(id TEXT PRIMARY KEY,category TEXT,description TEXT,amount BIGINT,paid_by TEXT,created BIGINT);
+CREATE TABLE IF NOT EXISTS audit(id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,actor TEXT,action TEXT,target TEXT,details TEXT,created BIGINT);
+CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY,value TEXT);
+CREATE TABLE IF NOT EXISTS events(id TEXT PRIMARY KEY,created BIGINT);
+CREATE TABLE IF NOT EXISTS photos(id TEXT PRIMARY KEY,data BYTEA NOT NULL);
+CREATE TABLE IF NOT EXISTS limits(key TEXT PRIMARY KEY,count INTEGER,expires BIGINT);
+INSERT INTO settings VALUES('shipping','0'),('free_shipping','0'),('manual_enabled','0'),('contact',''),('policy',''),('checkout_enabled','0') ON CONFLICT(key) DO NOTHING;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS customer_email TEXT NOT NULL DEFAULT '';
+ALTER TABLE products ADD COLUMN IF NOT EXISTS toy_components TEXT NOT NULL DEFAULT '[]';
+ALTER TABLE items ADD COLUMN IF NOT EXISTS toy_components TEXT NOT NULL DEFAULT '[]';
+CREATE INDEX IF NOT EXISTS order_analytics_idx ON orders(payment,channel,created);
+REVOKE ALL ON ALL TABLES IN SCHEMA dmd_private FROM PUBLIC;
+REVOKE ALL ON ALL SEQUENCES IN SCHEMA dmd_private FROM PUBLIC;
