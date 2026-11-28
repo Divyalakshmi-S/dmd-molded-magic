@@ -44,7 +44,15 @@ class Handler(BaseHTTPRequestHandler):
             file = ROOT / "storefront.html"
         else:
             return self.send_page(404, b"Not found")
-        self.send_page(200, file.read_bytes(), "text/html; charset=utf-8")
+        html = file.read_text(encoding="utf-8")
+        css = (ROOT / "responsive.css").read_text(encoding="utf-8")
+        js = (ROOT / "review-fixes.js").read_text(encoding="utf-8")
+        marker = "load().catch(x=>{main.textContent=x.message});\n</script>"
+        if marker not in html or "</style></head>" not in html:
+            return self.send_page(500, b"Preview template could not be loaded.")
+        html = html.replace("</style></head>", css + "</style></head>", 1)
+        html = html.replace(marker, js + "\n" + marker, 1)
+        self.send_page(200, html.encode("utf-8"), "text/html; charset=utf-8")
 
     do_HEAD = do_GET
 
