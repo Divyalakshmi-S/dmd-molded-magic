@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: dmd-molded-magic-preview
+    runtime: python
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: python -m py_compile preview_server.py
+    startCommand: python preview_server.py
+    healthCheckPath: /health
+    envVars:
+      - key: DMD_REVIEW_PASSWORD
+        generateValue: true
